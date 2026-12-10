@@ -1,0 +1,24 @@
+# PathSaakshi theme: graphite neutrals, one drawing-ink accent, system fonts so it runs offline.
+[theme]
+base = "light"
+primaryColor = "#1F4E79"
+backgroundColor = "#FAFAFA"
+secondaryBackgroundColor = "#F4F4F5"
+textColor = "#171717"
+linkColor = "#1F4E79"
+borderColor = "#E4E4E7"
+dataframeBorderColor = "#E4E4E7"
+dataframeHeaderBackgroundColor = "#F4F4F5"
+font = "'Segoe UI', system-ui, sans-serif"
+codeFont = "'Cascadia Mono', Consolas, monospace"
+baseFontSize = 14
+baseRadius = "8px"
+showWidgetBorder = true
+showSidebarBorder = true
+
+[theme.sidebar]
+backgroundColor = "#F4F4F5"
+
+[client]
+toolbarMode = "viewer"
+

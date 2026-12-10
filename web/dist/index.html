@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PathSaakshi · DPR review for NHAI</title>
+<meta name="description" content="PathSaakshi cross-checks every document of a highway DPR, validates the technical schedules and pins each discrepancy to its page, cell and chainage.">
+<meta name="theme-color" content="#0b0d11">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 28 32'%3E%3Cpath d='M3 31V13a11 11 0 0 1 22 0v18z' fill='%23ece8df'/%3E%3Cpath d='M3 13a11 11 0 0 1 22 0z' fill='%23e8b500'/%3E%3Cpath d='M8 9.6Q14 4.4 20 9.6Q14 14.8 8 9.6z' fill='%2314110a'/%3E%3Ccircle cx='14' cy='9.6' r='1.8' fill='%23e8b500'/%3E%3Cpath d='M10 31l3.2-14h1.6L18 31z' fill='%2314110a'/%3E%3C/svg%3E">
+  <script type="module" crossorigin src="/assets/index-BYPVlDCE.js"></script>
+  <link rel="modulepreload" crossorigin href="/assets/util-mWbqZ76h.js">
+  <link rel="stylesheet" crossorigin href="/assets/index-NIKoJ_T-.css">
+</head>
+<body>
+<canvas id="stage" aria-hidden="true"></canvas>
+<div class="stage-dim" aria-hidden="true"></div>
+<div class="stage-load" aria-hidden="true"></div>
+<div class="hover-tag" id="tag" role="status"></div>
+
+<header class="nav">
+  <a class="brand" href="#top" aria-label="PathSaakshi, home">
+    <svg class="logo" viewBox="0 0 28 32" aria-hidden="true">
+      <path d="M3 31V13a11 11 0 0 1 22 0v18z" fill="#ece8df"/>
+      <path d="M3 13a11 11 0 0 1 22 0z" fill="#e8b500"/>
+      <path d="M8 9.6Q14 4.4 20 9.6Q14 14.8 8 9.6z" fill="#14110a"/>
+      <circle cx="14" cy="9.6" r="1.8" fill="#e8b500"/>
+      <path d="M10 31l3.2-14h1.6L18 31z" fill="#14110a"/>
+      <path d="M14 19.5v2M14 24v2.4M14 28.6v2.4" stroke="#e8b500" stroke-width="0.9"/>
+    </svg>
+    <span class="word">Path<span>Saakshi</span></span></a>
+  <nav><a href="#story">Story</a><a href="#review">Review</a><a href="#method">Method</a></nav>
+  <span class="nav-meta" id="nav-meta">Runs offline</span>
+</header>
+
+<main id="page">
+  <section id="story">
+    <div class="beat beat--left" id="top">
+      <p class="eyebrow">NHAI Innovation Hackathon 8.0 · DPR review and validation</p>
+      <h1><span class="l1">Fourteen witnesses.</span><span class="l2">One road.</span><span class="em">Every number cross&#8209;examined.</span></h1>
+      <p class="sub">A DPR is fourteen documents testifying about the same highway. PathSaakshi, the witness of the path, validates the technical schedules, cross-checks every statement, and pins each contradiction to its page, cell and chainage.</p>
+      <div class="testimony" id="testimony"><span class="lab">Contradictions in this package</span><div class="row"></div></div>
+      <div class="actions"><a class="btn primary" href="#review">Open the review</a><a class="btn" href="#b2">Follow the story</a></div>
+      <div class="stats" id="stats"></div>
+    </div>
+
+    <div class="beat beat--right" id="b2">
+      <h2 id="b2-title">Facts, read where they are printed</h2>
+      <p id="b2-text"></p>
+      <div class="legend"><span><i class="ln ok"></i>same fact, documents agree</span><span><i class="ln bad"></i>same fact, documents disagree</span></div>
+    </div>
+
+    <div class="beat beat--left" id="b3">
+      <h2 id="b3-title"></h2>
+      <p class="ps">MoRTH names deficient DPRs as the main reason highway projects overrun on time and cost, and a manual peer review takes about 15 days per package.</p>
+      <div class="example" id="example"></div>
+    </div>
+
+    <div class="beat beat--right" id="b4">
+      <h2 id="b4-title"></h2>
+      <p>Each cube is one check: IRC geometry on every curve, chainage continuity, the KMZ alignment, the cost estimate against the schedules, and counts across documents. The red cubes are the checks that failed. Each one is an observation with evidence.</p>
+    </div>
+
+    <div class="beat beat--left beat--top" id="b5">
+      <h2 id="b5-title"></h2>
+      <p id="b5-text"></p>
+      <div class="glob" id="glob"></div>
+    </div>
+  </section>
+
+  <section class="review panel" id="review">
+    <div class="review-head">
+      <h2>Review</h2>
+      <div class="progress"><span id="prog-text"></span><div class="bar"><i id="prog-bar"></i></div></div>
+      <div class="chips" id="chips"></div>
+      <button class="btn small" id="download">Download register</button>
+    </div>
+    <div class="workspace">
+      <ol class="list" id="list"></ol>
+      <article class="detail" id="detail"></article>
+    </div>
+  </section>
+
+  <section class="method panel" id="method">
+    <div class="method-lead reveal">
+      <h2 id="cov-title"></h2>
+      <div class="spec" id="indicators"></div>
+      <p class="note">Indicators a consultant rating could use, computed the same way for every DPR. MoRTH's 2025 concept note proposes rating DPR consultants on the quality of their work.</p>
+    </div>
+    <div class="method-grid">
+      <div class="reveal"><h3>Checks by family</h3><div id="families"></div></div>
+      <div class="reveal"><h3>How an observation is made</h3><ol class="steps" id="steps"></ol></div>
+    </div>
+  </section>
+
+  <footer class="stage-cover foot">
+    <div class="foot-main">
+      <svg class="logo big" viewBox="0 0 28 32" aria-hidden="true"><path d="M3 31V13a11 11 0 0 1 22 0v18z" fill="#ece8df"/><path d="M3 13a11 11 0 0 1 22 0z" fill="#e8b500"/><path d="M8 9.6Q14 4.4 20 9.6Q14 14.8 8 9.6z" fill="#14110a"/><circle cx="14" cy="9.6" r="1.8" fill="#e8b500"/><path d="M10 31l3.2-14h1.6L18 31z" fill="#14110a"/></svg>
+      <h2>Runs on this machine.<br>No document leaves it.</h2>
+      <p>The DPR package stays in a local folder. The review site and its server listen on 127.0.0.1 only, and nothing is sent to any outside service.</p>
+    </div>
+    <div class="foot-refs">
+      <h3>Sources</h3>
+      <a href="https://morth.nic.in/sites/default/files/ROs%20and%20Zonal%20Heads%20%28N-I%2C%20NER%20and%20S-I%29%20in%20the%20VC%20on%20strategy%20in%202023-24.pdf">MoRTH, on DPR quality and review time, 2023</a>
+      <a href="https://morth.nic.in/sites/default/files/circulars_document/2-SRD-Invitation%20of%20Public%20comments%20on%20Rating%20concept%20Note.pdf">MoRTH, concept note on rating DPR consultants, 2025</a>
+      <span class="small" id="foot-meta"></span>
+    </div>
+  </footer>
+</main>
+</body>
+</html>

@@ -1,0 +1,8 @@
+.venv/
+data/
+.env
+__pycache__/
+output/
+submission/
+.claude/
+web/node_modules/
