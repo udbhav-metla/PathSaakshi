@@ -6,3 +6,4 @@ output/
 submission/
 .claude/
 web/node_modules/
+*.zip

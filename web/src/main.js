@@ -13,6 +13,9 @@ const FAMILY = { GEO: "IRC geometry", CHN: "Chainage integrity", GIS: "Alignment
   XDC: "Cross-document", INT: "Internal arithmetic", STD: "Standards" };
 const OPTS = ["Pending", "Accepted", "Accepted with modification", "Rejected (not an issue)"];
 const N = n => Number(n).toLocaleString("en-IN");
+// a hosted review lives under ?job=<id>; without one the server reviews its local ./data folder
+const JOB = new URLSearchParams(location.search).get("job");
+const api = (path, q = {}) => `/api/${path}?${new URLSearchParams(JOB ? { ...q, job: JOB } : q)}`;
 
 const lenis = new Lenis({ lerp: 0.16, smoothWheel: true });
 lenis.on("scroll", ScrollTrigger.update);
@@ -23,7 +26,9 @@ document.addEventListener("click", e => {
   e.preventDefault(); lenis.scrollTo(a.getAttribute("href") === "#top" ? 0 : a.getAttribute("href"), { duration: 1.1 });
 });
 
-const [R, DEC0] = await Promise.all([fetch("/api/result").then(r => r.json()), fetch("/api/decisions").then(r => r.json())]);
+const res = await fetch(api("result"));
+if (!res.ok) { location.replace("/upload.html"); await new Promise(() => {}); }   // no package yet: go and upload one
+const [R, DEC0] = await Promise.all([res.json(), fetch(api("decisions")).then(r => r.json())]);
 let DEC = DEC0, sel = R.findings[0]?.id, filter = new Set(Object.keys(SEV));
 const S = R.stats, nChecks = Object.values(S.checks).reduce((a, b) => a + b, 0), nPass = Object.values(S.passed).reduce((a, b) => a + b, 0);
 const [d0, d1] = R.corridor.design, lenKm = (d1 - d0) / 1000;
@@ -36,6 +41,12 @@ $("#stats").innerHTML = [
   [N(nChecks), "checks run"], [S.findings, "observations"], [`${R.runtime_s} s`, "for the whole package"],
   [Object.keys(R.documents).length, "documents cross-read"],
 ].map(([b, s]) => `<div><b>${b}</b><span>${s}</span></div>`).join("");
+const nDocs = Object.keys(R.documents).length;
+const WORDS = ["no", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "eleven", "twelve", "thirteen", "fourteen",
+  "fifteen", "sixteen", "seventeen", "eighteen", "nineteen", "twenty"];
+const word = WORDS[nDocs] || String(nDocs);
+$("#n-docs").textContent = word;
+$("h1 .l1").textContent = `${word[0].toUpperCase()}${word.slice(1)} witness${nDocs === 1 ? "" : "es"}.`;
 $("#b2-title").textContent = `${S.claims} statements, read where they are printed`;
 $("#b2-text").textContent = `Lengths, bridge counts, span arrangements and chainages appear in more than one document. ${pairs.size} pairs of documents state at least one fact in common, and each thread joins one pair.`;
 $("#b3-title").textContent = `${nBad} pairs of witnesses contradict each other`;
@@ -47,7 +58,11 @@ $("#b5-text").textContent = `The KMZ alignment, ${lenKm.toFixed(1)} km from ${fm
 $("#glob").innerHTML = `<h3>${glob.length} more apply to the whole project</h3><div class="gwrap">` + glob.map(f =>
   `<button class="gchip" data-id="${esc(f.id)}" title="${esc(f.title)}"><i class="dot" style="background:${SEV[f.severity]}"></i>${esc(f.id)}</button>`).join("") + "</div>";
 $("#glob").addEventListener("click", e => { const c = e.target.closest(".gchip"); if (c) pick(c.dataset.id, true); });
-$("#nav-meta").textContent = `${R.project.split(" Section")[0]} · runs offline`;
+$("#nav-meta").textContent = `${R.project.split(" Section")[0]} · ${JOB ? "hosted review" : "runs offline"}`;
+if (JOB) {
+  $("#foot-h").innerHTML = "Reviewed on this server.<br>Deleted after 24 hours.";
+  $("#foot-p").textContent = "Your package was unpacked into a private folder for this review only. Keep this page's address to come back to it; anyone with the address can open it.";
+}
 $("#foot-meta").textContent = `${R.project}. Reviewed ${R.generated || ""}`.trim();
 
 // the headline's testimony: real contradictions from this package, one at a time
@@ -141,12 +156,12 @@ function evidence(e, i) {
   const isPdf = (R.documents[e.doc]?.file || "").toLowerCase().endsWith(".pdf");
   if (e.page && isPdf) {
     const q = new URLSearchParams({ doc: e.doc, page: e.page, needle: String(e.raw || "").slice(0, 60) });
-    return `<div class="ev" ${style}>${head}<img loading="lazy" alt="${esc(e.doc)} page ${e.page}, cited value highlighted" src="/api/evidence?${q}"></div>`;
+    return `<div class="ev" ${style}>${head}<img loading="lazy" alt="${esc(e.doc)} page ${e.page}, cited value highlighted" src="${api("evidence", Object.fromEntries(q))}"></div>`;
   }
   const m = /^(.+?)!(?:row\s*(\d+)|[A-Z]+(\d+))/.exec(e.locator || "");
   if (m && (e.doc === "COST" || e.doc === "CURVE")) {
     const id = `xl-${i}`, q = new URLSearchParams({ doc: e.doc, sheet: m[1], row: m[2] || m[3] });
-    fetch(`/api/excel?${q}`).then(r => r.json()).then(x => {
+    fetch(api("excel", Object.fromEntries(q))).then(r => r.json()).then(x => {
       const el = document.getElementById(id); if (!el || !x.rows) return;
       el.innerHTML = `<table>${x.rows.map(r => `<tr class="${r.cited ? "cited" : ""}"><td>${r.row}</td>${r.cells.map(c => `<td>${esc(c)}</td>`).join("")}</tr>`).join("")}</table>`;
     });
@@ -170,7 +185,7 @@ function detail() {
 }
 $("#detail").addEventListener("click", async e => {
   const b = e.target.closest(".decide .chip"); if (!b) return;
-  const r = await fetch("/api/decisions", { method: "POST", headers: { "Content-Type": "application/json" },
+  const r = await fetch(api("decisions"), { method: "POST", headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ id: sel, decision: b.dataset.o, remarks: $("#remarks").value }) });
   if (r.ok) { DEC = await r.json(); detail(); list(); progress(); }
 });

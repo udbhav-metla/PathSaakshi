@@ -1,3 +1,14 @@
+---
+title: PathSaakshi
+emoji: 🛣️
+colorFrom: yellow
+colorTo: gray
+sdk: docker
+app_port: 7860
+pinned: false
+short_description: Evidence-first review of highway DPR packages
+---
+
 # PathSaakshi (पथ-साक्षी)
 
 Evidence-first review of highway Detailed Project Reports (DPRs). Built for NHAI Innovation Hackathon 8.0, on the problem statement "AI-enabled automation of DPR review and validation".
@@ -28,7 +39,7 @@ Accuracy is measured by planting known errors (changed spans, deleted structure 
 
 ## Run it
 
-You need Python 3.11 or later. Node.js is only needed if you change the website.
+You need Python 3.11 or later. Node.js is only needed if you change the website. To use it without installing anything, see [Hosted version](#hosted-version).
 
 ```powershell
 git clone https://github.com/udbhav-metla/PathSaakshi.git
@@ -99,8 +110,28 @@ app.py             analyst console (Streamlit)
 tests/             core tests
 ```
 
-## Data and deployment
+## Hosted version
 
-The sample DPR material was provided by NHAI for this hackathon only and may not be shared or published, so it is not in this repository. `data/` and `output/` are ignored by git.
+The same app runs as a web service: visitors open the site, upload a DPR package as one zip, and get the full review and the 3D story for that package. Each upload is reviewed in its own private folder with its own address (`/?job=<id>`), and the folder is deleted after 24 hours. Anyone with that address can open the review.
 
-PathSaakshi is meant to run on the reviewing officer's own computer. The server listens on 127.0.0.1 only, and no document leaves the machine. A hosted copy would either have no package to show or would have to publish one, so this repository does not include a deployment setup.
+The Plan & Profile and Road Furniture drawing PDFs are not read by any rule, so leaving them out of the zip cuts a typical package from about 680 MB to under 40 MB. Uploads are limited to 1 GB.
+
+### Deploy on Hugging Face Spaces
+
+1. Sign in at huggingface.co and choose **New Space**. Name it `PathSaakshi`, pick **Docker** with the **Blank** template, and the free CPU hardware.
+2. Push this repository to the Space's git address. Git asks for your Hugging Face user name and an access token with write permission (Settings, Access Tokens):
+
+   ```powershell
+   git remote add space https://huggingface.co/spaces/<your-user-name>/PathSaakshi
+   git push space main
+   ```
+
+3. The Space builds the `Dockerfile` (a few minutes) and is then live at `https://<your-user-name>-pathsaakshi.hf.space`.
+
+The block at the top of this README is the Space's configuration. The image installs only `requirements-server.txt` and serves the built site in `web/dist`, so rebuild the site with `npm run build` before pushing front-end changes.
+
+To run the hosted version on your own machine: `docker build -t pathsaakshi .` then `docker run -p 7860:7860 pathsaakshi`.
+
+## Data
+
+The sample DPR material was provided by NHAI for this hackathon only and may not be shared or published, so it is not in this repository. `data/` and `output/` are ignored by git. Run locally, the server listens on 127.0.0.1 only and no document leaves the machine; uploading a package to a hosted copy sends it to that host.
