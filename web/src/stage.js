@@ -158,8 +158,8 @@ export async function initStage({ R, onHover, onPick }) {
 
   // the example, up close: what each document says
   const callouts = exEv.map(e => {
-    const where = e.page ? `page ${e.page}` : (e.locator || "").replace("!", " Â· ");
-    const s = card([[`${e.doc} Â· ${where}`, `400 26px ${FONT.mono}`, "#a9adb6"], [String(e.value).replace(/ x /g, " Ã— "), `500 64px ${FONT.serif}`, "#ece8df"]], { h: 0.5 });
+    const where = e.page ? `page ${e.page}` : (e.locator || "").replace("!", " Ãƒâ€šÃ‚Â· ");
+    const s = card([[`${e.doc} Ãƒâ€šÃ‚Â· ${where}`, `400 26px ${FONT.mono}`, "#a9adb6"], [String(e.value).replace(/ x /g, " ÃƒÆ’Ã¢â‚¬â€ "), `500 64px ${FONT.serif}`, "#ece8df"]], { h: 0.5 });
     scene.add(s); return s;
   });
 
@@ -279,7 +279,7 @@ export async function initStage({ R, onHover, onPick }) {
     { pos: V(0, 4, 23), look: V(0, 2.6, -1.5), shift: 4.2 },
     { pos: exMid.clone().add(V(-0.6, 1.0, 11)), look: exMid.clone().add(V(0, 0.8, 0)), shift: -3.2 },
     { pos: T0.clone().add(V(-2, 7.5, 25)), look: T0.clone().add(V(0, 1.2, 0)), shift: 4.6 },
-    { pos: rc.clone().add(V(-rs * 0.06, rs * 0.26, rs * 0.5)), look: rc.clone().add(V(0, 4.5, 0)), shift: 0 },
+    { pos: rc.clone().add(V(-rs * 0.08, rs * 0.42, rs * 0.86)), look: rc.clone().add(V(0, rs * 0.14, 0)), shift: rs * 0.09 },   // whole alignment in view, at any road size
   ];
 
   // ------------------------------------------------------------ input

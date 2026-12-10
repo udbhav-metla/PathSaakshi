@@ -19,10 +19,15 @@ file.addEventListener("change", () => choose(file.files[0]));
   if (t === "drop") choose(e.dataTransfer.files[0]);
 }));
 
-$("#up-form").addEventListener("submit", e => {
-  e.preventDefault();
-  const f = file.files[0]; if (!f) return;
-  go.disabled = true;
+$("#up-form").addEventListener("submit", e => { e.preventDefault(); if (file.files[0]) send(file.files[0]); });
+$("#demo").addEventListener("click", async () => {
+  status.textContent = "Fetching the demo package";
+  const r = await fetch("/demo-package.zip");
+  if (r.ok) send(await r.blob()); else status.textContent = "The demo package is missing from this server.";
+});
+
+function send(f) {
+  go.disabled = $("#demo").disabled = true;
   // XMLHttpRequest, not fetch: it reports upload progress
   const x = new XMLHttpRequest();
   x.open("POST", "/api/upload");
@@ -31,8 +36,9 @@ $("#up-form").addEventListener("submit", e => {
   x.onload = () => {
     let r = {}; try { r = JSON.parse(x.responseText); } catch { /* not JSON: a proxy error page */ }
     if (x.status === 200 && r.job) { status.textContent = `${r.findings} observations. Opening the review.`; location.href = `/?job=${r.job}`; }
-    else { status.textContent = r.error ? `Could not review it: ${r.error}.` : `The server answered ${x.status}. Try again.`; go.disabled = false; }
+    else { status.textContent = r.error ? `Could not review it: ${r.error}.` : `The server answered ${x.status}. Try again.`; reset(); }
   };
-  x.onerror = () => { status.textContent = "The upload failed. Check the connection and try again."; go.disabled = false; };
+  x.onerror = () => { status.textContent = "The upload failed. Check the connection and try again."; reset(); };
   x.send(f);
-});
+}
+const reset = () => { go.disabled = !file.files[0]; $("#demo").disabled = false; };

@@ -229,7 +229,8 @@ h1 .em { color: var(--accent); font-size: 0.62em; font-weight: 400; letter-spaci
 .drop:focus-within { outline: 2px solid var(--accent); outline-offset: 2px; }
 .drop b { font-weight: 500; }
 .drop span { font-size: 13px; color: var(--muted); }
-.up .btn { justify-self: start; }
+.up .acts { display: flex; gap: 12px; flex-wrap: wrap; }
+.up .small a { color: var(--accent); }
 .up .btn:disabled { opacity: 0.45; cursor: not-allowed; }
 .status { min-height: 1.5em; color: var(--t2); font-size: 14px; }
 .what { color: var(--t2); font-size: 14px; }

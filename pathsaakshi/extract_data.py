@@ -21,6 +21,14 @@ def _wb(path: str):
     return openpyxl.load_workbook(path, read_only=True, data_only=True)
 
 
+def _sheet(c: Corpus, doc: str, name: str):
+    """The named worksheet, or None when the document or the sheet is absent (uploaded packages vary)."""
+    if not c.has(doc):
+        return None
+    wb = _wb(str(c.paths[doc]))
+    return wb[name] if name in wb.sheetnames else None
+
+
 def _m(v) -> float | None:
     """'300.000m' -> 300.0 ; '100 km/h' -> 100"""
     return num(v) if v is not None else None
@@ -28,10 +36,12 @@ def _m(v) -> float | None:
 
 # --------------------------------------------------------------------------- curves
 def horizontal_curves(c: Corpus) -> list[dict]:
-    if not c.has("CURVE"):
+    ws = _sheet(c, "CURVE", "HCR Data ")
+    if ws is None:
         return []
-    ws = _wb(str(c.paths["CURVE"]))["HCR Data "]
     rows = list(ws.iter_rows(values_only=True))
+    if not rows:
+        return []
     hdr = {str(h).strip(): i for i, h in enumerate(rows[0]) if h}
     out = []
     for rn, r in enumerate(rows[1:], start=2):
@@ -49,9 +59,9 @@ def horizontal_curves(c: Corpus) -> list[dict]:
 
 
 def vertical_curves(c: Corpus) -> list[dict]:
-    if not c.has("CURVE"):
+    ws = _sheet(c, "CURVE", "VCR DATA")
+    if ws is None:
         return []
-    ws = _wb(str(c.paths["CURVE"]))["VCR DATA"]
     rows = list(ws.iter_rows(values_only=True))
     out = []
     for rn, r in enumerate(rows[1:], start=2):
@@ -86,9 +96,9 @@ def excel_error_cells(c: Corpus, doc: str = "COST", limit_per_sheet: int = 400) 
 
 def recap(c: Corpus, sheet: str) -> dict:
     """Recapitulation sheet: item amounts and the declared total civil cost."""
-    if not c.has("COST"):
+    ws = _sheet(c, "COST", sheet)
+    if ws is None:
         return {}
-    ws = _wb(str(c.paths["COST"]))[sheet]
     items, total, lines = [], None, []
     for rn, r in enumerate(ws.iter_rows(values_only=True), start=1):
         vals = [v for v in r if v is not None]
@@ -120,9 +130,9 @@ def recap(c: Corpus, sheet: str) -> dict:
 
 def cost_bridges(c: Corpus) -> list[dict]:
     """'Bridge' sheet: chainage, span arrangement, deck width, area, amount per bridge."""
-    if not c.has("COST"):
+    ws = _sheet(c, "COST", "Bridge")
+    if ws is None:
         return []
-    ws = _wb(str(c.paths["COST"]))["Bridge"]
     out, kind = [], None
     for rn, r in enumerate(ws.iter_rows(values_only=True), start=1):
         vals = [v for v in r if v is not None]
